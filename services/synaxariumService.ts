@@ -1,48 +1,59 @@
 
-import { CopticDayData } from '../types';
-import { COPTIC_FIXED_DATA, getCopticMonthName, getCopticDay } from '../data/copticData';
+import { CopticDayData, SynaxariumStory } from '../types';
+import { COPTIC_FIXED_DATA } from '../data/copticData';
 import { getMoveableFeasts } from './computusService';
 
-export const fetchSynaxariumData = async (date: Date): Promise<CopticDayData> => {
+export interface ExtendedCopticDayData extends CopticDayData {
+  majorFeasts: string[];
+  commemorations: string[];
+}
+
+/**
+ * Enhanced Synaxarium Service
+ * Uses a comprehensive 365-day Gregorian-to-Coptic lookup table.
+ */
+export const fetchSynaxariumData = async (date: Date): Promise<ExtendedCopticDayData> => {
   const year = date.getUTCFullYear();
-  const month = (date.getUTCMonth() + 1).toString().padStart(2, '0');
-  const day = date.getUTCDate().toString().padStart(2, '0');
-  const monthDay = `${month}-${day}`;
-  const isoDate = `${year}-${month}-${day}`;
-
-  // 1. Get Fixed Data from static JSON
-  const fixedData = COPTIC_FIXED_DATA[monthDay];
+  const isoDate = date.toISOString().split('T')[0];
   
-  // 2. Generate fallback string if not in fixed database
-  const copticDateStr = fixedData 
-    ? fixedData.copticDate 
-    : `${getCopticMonthName(date)} ${getCopticDay(date)}`;
+  // Create Gregorian lookup key "MM-DD"
+  const monthStr = (date.getUTCMonth() + 1).toString().padStart(2, '0');
+  const dayStr = date.getUTCDate().toString().padStart(2, '0');
+  const mmddKey = `${monthStr}-${dayStr}`;
 
-  const finalFixedData = fixedData || {
-    copticDate: copticDateStr,
-    events: [],
-    synaxarium: []
-  };
+  let majorFeasts: string[] = [];
+  let commemorations: string[] = [];
+  let copticDateLabel = "Synaxarium";
 
-  // 3. Get Moveable Feasts for the current year
-  const moveableFeastsMap = getMoveableFeasts(year);
-  const moveableEvent = moveableFeastsMap.get(isoDate);
-
-  // 4. Merge Events
-  const finalEvents = [...finalFixedData.events];
-  if (moveableEvent) {
-    finalEvents.push(moveableEvent);
+  // 1. Primary Lookup: Comprehensive Fixed Record
+  const entry = COPTIC_FIXED_DATA[mmddKey];
+  if (entry) {
+    copticDateLabel = entry.copticDate;
+    if (entry.events) {
+      majorFeasts.push(...entry.events);
+    }
+    if (entry.synaxarium) {
+      commemorations.push(...entry.synaxarium.map(s => s.title));
+    }
   }
 
-  // 5. Default reading if none found
-  const finalSynaxarium = finalFixedData.synaxarium.length > 0 
-    ? finalFixedData.synaxarium 
-    : [{ title: "Daily Commemoration", htmlContent: "<p>On this day, the Church commemorates the cloud of witnesses and the saints who pleased God since the beginning.</p>" }];
+  // 2. Moveable Feasts (Lent, Easter, etc.)
+  const moveableFeastsMap = getMoveableFeasts(year);
+  const moveableEvent = moveableFeastsMap.get(isoDate);
+  if (moveableEvent) {
+    majorFeasts.push(moveableEvent);
+  }
+
+  // UI Fallback
+  if (majorFeasts.length === 0 && commemorations.length === 0) {
+    commemorations.push("Commemoration of the assembly of saints");
+  }
 
   return {
-    ...finalFixedData,
-    copticDate: copticDateStr,
-    events: finalEvents,
-    synaxarium: finalSynaxarium
+    copticDate: copticDateLabel,
+    events: [...majorFeasts, ...commemorations],
+    majorFeasts,
+    commemorations,
+    synaxarium: [] // Titles only
   };
 };

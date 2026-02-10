@@ -1,15 +1,15 @@
 
 import React, { useState, useEffect } from 'react';
 import { useBible } from '../BibleProvider';
-import { Language, CopticDayData } from '../types';
+import { Language, Theme } from '../types';
 import { THEMES } from '../constants';
-import { fetchSynaxariumData } from '../services/synaxariumService';
+import { fetchSynaxariumData, ExtendedCopticDayData } from '../services/synaxariumService';
 
 const Synaxarium: React.FC = () => {
   const { language, theme, t } = useBible();
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [viewDate, setViewDate] = useState<Date>(new Date());
-  const [data, setData] = useState<CopticDayData | null>(null);
+  const [data, setData] = useState<ExtendedCopticDayData | null>(null);
   const [loading, setLoading] = useState(true);
   
   const styles = THEMES[theme];
@@ -81,103 +81,105 @@ const Synaxarium: React.FC = () => {
   return (
     <div className={`p-6 md:p-10 max-w-7xl mx-auto w-full min-h-screen ${isRtl ? 'rtl font-arabic' : 'ltr font-coptic'}`}>
       
-      {/* Top Header Section */}
-      <div className={`p-8 mb-10 rounded-sm border ${styles.border} ${styles.secondary} bg-opacity-50`}>
+      {/* Header */}
+      <div className={`p-8 mb-10 rounded-sm border ${styles.border} ${styles.secondary} bg-opacity-50 shadow-sm`}>
         <div className="flex items-center gap-4 mb-3">
-          <span className="text-3xl text-amber-500">🗓️</span>
-          <h2 className="text-4xl font-bold text-amber-50 tracking-tight">Synaxarium & Calendar</h2>
+          <span className="text-3xl">⛪</span>
+          <h2 className={`text-3xl md:text-4xl font-bold ${styles.text} tracking-tight`}>Synaxarium</h2>
         </div>
-        <p className={`text-lg opacity-80 ${styles.text}`}>
-          Select a date to read about the lives of the saints and see Church feasts.
+        <p className={`text-base md:text-lg opacity-70 ${styles.text}`}>
+          Liturgical Calendar & Commemorations
         </p>
       </div>
 
       <div className="flex flex-col lg:flex-row gap-8 items-start">
         
-        {/* Main Content Area: Synaxarium Details */}
-        <div className={`flex-1 p-10 rounded-sm border ${styles.border} ${styles.secondary} shadow-lg min-h-[600px]`}>
-          {loading ? (
-            <div className="animate-pulse space-y-6">
-              <div className="h-10 bg-neutral-800 w-3/4 rounded"></div>
-              <div className="h-6 bg-neutral-800 w-1/4 rounded"></div>
-              <div className="h-10 bg-neutral-800 w-1/2 rounded-full mt-6"></div>
-              <div className="h-4 bg-neutral-800 w-full rounded mt-10"></div>
-              <div className="h-32 bg-neutral-800 w-full rounded"></div>
-            </div>
-          ) : (
-            <div className={isRtl ? 'rtl' : 'ltr'}>
-              {/* Gregorian Date Header */}
-              <h3 className="text-4xl font-bold text-amber-50 mb-1">
-                {selectedDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
-              </h3>
-              
-              {/* Coptic Date */}
-              <p className="text-amber-500 font-bold text-2xl mb-8">
-                {data?.copticDate}
-              </p>
+        {/* Main Display Area */}
+        <div className={`flex-1 p-6 md:p-10 rounded-sm border ${styles.border} ${styles.secondary} shadow-xl min-h-[500px] w-full transition-opacity duration-300 ${loading ? 'opacity-50' : 'opacity-100'}`}>
+          <div className={isRtl ? 'rtl' : 'ltr'}>
+            <h3 className={`text-2xl md:text-3xl font-bold ${styles.text} mb-1 opacity-90`}>
+              {selectedDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
+            </h3>
+            
+            <p className="text-amber-500 font-bold text-xl md:text-2xl mb-12">
+              {data?.copticDate}
+            </p>
 
-              {/* Moveable Feasts & Celebrations Badges */}
-              {data?.events && data.events.length > 0 && (
-                <div className="flex flex-wrap gap-2 mb-10">
-                  {data.events.map((event, idx) => (
+            {/* Section 1: Major Feasts */}
+            {data?.majorFeasts && data.majorFeasts.length > 0 && (
+              <div className="mb-12 animate-in fade-in slide-in-from-bottom-2 duration-500">
+                <div className="flex items-center gap-2 mb-6">
+                  <span className="text-xl">🌟</span>
+                  <p className={`text-amber-500 text-[10px] font-bold uppercase tracking-[0.4em]`}>
+                    Major Feasts & Celebrations
+                  </p>
+                </div>
+                <div className="space-y-4">
+                  {data.majorFeasts.map((feast, idx) => (
                     <div 
                       key={idx} 
-                      className="bg-amber-500 text-neutral-950 px-5 py-2 rounded-full font-bold text-sm shadow-lg tracking-wide uppercase"
+                      className={`p-4 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center gap-4`}
                     >
-                      {event}
+                      <div className="h-2 w-2 rounded-full bg-amber-500 animate-pulse shadow-[0_0_8px_rgba(245,158,11,0.8)]" />
+                      <span className={`text-xl md:text-2xl font-bold ${styles.text}`}>
+                        {feast}
+                      </span>
                     </div>
                   ))}
                 </div>
-              )}
-
-              <div className="space-y-12">
-                {/* Readings Section Header */}
-                <p className={`${styles.muted} text-sm font-medium uppercase tracking-[0.25em] opacity-80 border-b ${styles.border} pb-4`}>
-                  Readings from the Synaxarium
-                </p>
-                
-                {/* Synaxarium Stories */}
-                {data?.synaxarium.map((reading, i) => (
-                  <div key={i} className="space-y-6 animate-in fade-in duration-500">
-                    <h4 className="text-3xl font-bold text-amber-500 tracking-tight">
-                      {reading.title}
-                    </h4>
-                    <div 
-                      className={`text-lg leading-[1.8] ${styles.text} space-y-6 opacity-90 font-sans tracking-normal`}
-                      dangerouslySetInnerHTML={{ __html: reading.htmlContent }}
-                    />
-                  </div>
-                ))}
               </div>
+            )}
+
+            {/* Section 2: Daily Commemorations */}
+            <div className="space-y-6">
+              <div className="flex items-center gap-2 mb-4 opacity-40">
+                <span className="text-xl">📜</span>
+                <p className={`${styles.muted} text-[10px] font-bold uppercase tracking-[0.4em]`}>
+                  Daily Commemorations
+                </p>
+              </div>
+              
+              {data?.commemorations && data.commemorations.length > 0 ? (
+                <ul className="space-y-5">
+                  {data.commemorations.map((event, idx) => (
+                    <li key={idx} className="flex gap-4 items-start animate-in fade-in slide-in-from-left-2 duration-300">
+                      <span className="mt-2.5 h-1.5 w-1.5 rounded-full bg-slate-400 flex-shrink-0" />
+                      <span className={`text-lg md:text-xl font-medium leading-relaxed ${styles.text} opacity-80`}>
+                        {event}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                !data?.majorFeasts.length && <p className={`${styles.muted} italic`}>No specific commemorations found.</p>
+              )}
             </div>
-          )}
+          </div>
         </div>
 
-        {/* Right Column: Interactive Calendar Panel */}
-        <div className={`w-full lg:w-96 p-8 rounded-sm border ${styles.border} ${styles.secondary} shadow-xl sticky top-8`}>
+        {/* Calendar Panel */}
+        <div className={`w-full lg:w-96 p-8 rounded-sm border ${styles.border} ${styles.secondary} shadow-2xl sticky top-8`}>
           <div className="flex items-center justify-between mb-8">
             <button 
               onClick={handlePrevMonth} 
               className="w-10 h-10 flex items-center justify-center hover:bg-amber-500/10 rounded-md transition text-amber-500 border border-amber-500/20"
-              aria-label="Previous Month"
             >
-              <span className="text-2xl leading-none">‹</span>
+              ‹
             </button>
-            <span className="text-sm font-bold text-amber-50 uppercase tracking-[0.2em]">
+            <span className={`text-sm font-bold ${styles.text} uppercase tracking-[0.2em]`}>
               {monthNames[viewDate.getMonth()]} {viewDate.getFullYear()}
             </span>
             <button 
               onClick={handleNextMonth} 
               className="w-10 h-10 flex items-center justify-center hover:bg-amber-500/10 rounded-md transition text-amber-500 border border-amber-500/20"
-              aria-label="Next Month"
             >
-              <span className="text-2xl leading-none">›</span>
+              ›
             </button>
           </div>
 
           <div className="grid grid-cols-7 gap-y-4 text-center mb-6">
             {dayNames.map(d => (
-              <span key={d} className={`text-xs font-bold uppercase tracking-wider ${styles.muted}`}>
+              <span key={d} className={`text-[10px] font-bold uppercase tracking-wider ${styles.muted} opacity-60`}>
                 {d}
               </span>
             ))}
@@ -193,12 +195,11 @@ const Synaxarium: React.FC = () => {
               setSelectedDate(now);
               setViewDate(now);
             }}
-            className={`mt-8 w-full py-3 text-xs font-bold uppercase tracking-[0.2em] border ${styles.border} ${styles.text} hover:bg-amber-500 hover:text-neutral-950 transition-all rounded-sm`}
+            className={`mt-8 w-full py-3 text-[10px] font-bold uppercase tracking-[0.2em] border ${styles.border} ${styles.text} hover:bg-amber-500 hover:text-neutral-950 transition-all rounded-sm`}
           >
-            Today
+            Go To Today
           </button>
         </div>
-
       </div>
     </div>
   );
