@@ -57,10 +57,10 @@ const AppContent: React.FC = () => {
       />
       
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-h-screen w-full transition-all duration-300 overflow-x-hidden">
+      <div className="flex-1 flex flex-col min-h-screen w-full transition-all duration-300 overflow-x-clip">
         {/* Clean Apple-style top bar when sidebar is closed for views without integrated header */}
         {!isSidebarOpen && activeView !== 'reader' && (
-          <header className={`p-3 px-6 border-b flex items-center justify-between ${styles.secondary} ${styles.border} backdrop-blur-2xl bg-white/70 dark:bg-black/70 shrink-0 sticky top-0 z-20`}>
+          <header className={`p-3 px-6 border-b flex items-center justify-between ${styles.secondary} ${styles.border} backdrop-blur-2xl bg-white/80 dark:bg-black/80 shrink-0 sticky top-0 z-30 shadow-xs`}>
             <button
               onClick={toggleSidebar}
               title={t('showSidebar')}
@@ -76,7 +76,7 @@ const AppContent: React.FC = () => {
         )}
 
         {/* Dynamic View Content */}
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1">
           {renderView()}
         </div>
       </div>
