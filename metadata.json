@@ -1,6 +1,6 @@
 {
   "name": "Coptic Bible Study Companion",
-  "description": "A modern, focused, and feature-rich Bible study tool for Coptic Orthodox Christians, featuring English/Arabic translations and a Synaxarium calendar.",
+  "description": "A modern, focused, and feature-rich Bible study tool for Coptic Orthodox Christians, featuring English/Arabic translations, Coptic Calendar API integration, Synaxarium, Katameros daily readings, and full Agpeya canonical hours.",
   "icons": [
     {
       "src": "icon.png",
@@ -8,5 +8,8 @@
       "type": "image/png"
     }
   ],
-  "requestFramePermissions": []
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

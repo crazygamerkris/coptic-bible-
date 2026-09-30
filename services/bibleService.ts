@@ -1,19 +1,36 @@
 
 import { Language, Verse } from '../types';
 import { BIBLE_BOOKS } from '../constants';
+import { BIBLE_OFFLINE_DATA } from '../data/bibleContent';
 
 /**
- * Service to fetch Bible verses from external APIs.
- * English: bible-api.com (World English Bible)
- * Arabic: bolls.life (Smith-Van Dyck / SVD)
+ * Service to fetch Bible verses. 
+ * Prioritizes local offline data from BIBLE_OFFLINE_DATA.
+ * Fallback to external APIs if not found locally.
  */
 
 export const fetchChapter = async (bookId: string, chapter: number, lang: Language): Promise<Verse[]> => {
   const book = BIBLE_BOOKS.find(b => b.id === bookId);
-  
+  const langKey = lang === Language.ENGLISH ? 'en' : 'ar';
+
+  // 1. Check Offline Data First
+  const localBook = BIBLE_OFFLINE_DATA[langKey]?.[bookId];
+  const localChapter = localBook?.[chapter];
+
+  if (localChapter) {
+    console.debug(`BibleService: Serving ${bookId} ${chapter} from offline storage.`);
+    return localChapter.map((text, index) => ({
+      book_id: bookId,
+      book_name: book ? (lang === Language.ENGLISH ? book.nameEn : book.nameAr) : bookId,
+      chapter: chapter,
+      verse: index + 1,
+      text: text
+    }));
+  }
+
+  // 2. Network Fallback
   if (lang === Language.ENGLISH) {
     try {
-      // Using full book name is often more reliable than abbreviations for bible-api.com
       const searchName = book ? book.nameEn : bookId;
       const response = await fetch(`https://bible-api.com/${encodeURIComponent(searchName)}+${chapter}`);
       
@@ -29,29 +46,15 @@ export const fetchChapter = async (bookId: string, chapter: number, lang: Langua
       }));
     } catch (err) {
       console.error("Error fetching English Bible:", err);
-      
-      // Local fallback for common English verses to ensure app doesn't feel broken
-      if (bookId === 'GEN' && chapter === 1) {
-        return [
-          { book_id: 'GEN', book_name: 'Genesis', chapter: 1, verse: 1, text: "In the beginning God created the heavens and the earth." },
-          { book_id: 'GEN', book_name: 'Genesis', chapter: 1, verse: 2, text: "The earth was formless and empty. Darkness was on the surface of the deep and God's Spirit was hovering over the surface of the waters." },
-          { book_id: 'GEN', book_name: 'Genesis', chapter: 1, verse: 3, text: "God said, \"Let there be light,\" and there was light." }
-        ];
-      }
-      
-      // If we have nothing, return empty and let the UI handle the error state
       return [];
     }
   } else {
-    // For Arabic, we use bolls.life API with the SVD (Smith-Van Dyck) translation.
+    // Arabic network fetch
     const bollsId = book ? book.bollsId : 1;
-
     try {
-      // SVD is the correct slug for Van Dyke on Bolls.life
       const response = await fetch(`https://bolls.life/get-chapter/SVD/${bollsId}/${chapter}/`);
       
       if (!response.ok) {
-        // Try fallback translation if SVD fails (some APIs use ARVD)
         const altResponse = await fetch(`https://bolls.life/get-chapter/ARVD/${bollsId}/${chapter}/`);
         if (!altResponse.ok) throw new Error("Arabic Bible API failed");
         const altData = await altResponse.json();
@@ -73,23 +76,15 @@ export const fetchChapter = async (bookId: string, chapter: number, lang: Langua
         text: v.text.trim()
       }));
     } catch (err) {
-      console.warn("Arabic API failed. Using embedded sample for demo.", err);
-      // Return a slightly better fallback for common books
-      if (bookId === 'GEN' && chapter === 1) {
-        return [
-          { book_id: 'GEN', book_name: 'تكوين', chapter: 1, verse: 1, text: "فِي الْبَدْءِ خَلَقَ اللهُ السَّمَاوَاتِ وَالأَرْضَ." },
-          { book_id: 'GEN', book_name: 'تكوين', chapter: 1, verse: 2, text: "وَكَانَتِ الأَرْضُ خَرِبَةً وَخَالِيَةً، وَعَلَى وَجْهِ الْغَمْرِ ظُلْمَةٌ، وَرُوحُ اللهِ يَرِفُّ عَلَى وَجْهِ الْمِيَاهِ." },
-          { book_id: 'GEN', book_name: 'تكوين', chapter: 1, verse: 3, text: "وَقَالَ اللهُ: «لِيَكُنْ نُورٌ»، فَكَانَ نُورٌ." }
-        ];
-      }
+      console.warn("Arabic API failed.", err);
       return [];
     }
   }
 };
 
 export const getRandomVerse = async (lang: Language): Promise<Verse> => {
-  const books = ['GEN', 'PSA', 'MAT', 'JHN', 'ROM'];
-  const bookId = books[Math.floor(Math.random() * books.length)];
+  // Use a local book if possible for speed
+  const bookId = 'JHN';
   const verses = await fetchChapter(bookId, 1, lang);
   
   if (verses.length > 0) {

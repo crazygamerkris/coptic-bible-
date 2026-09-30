@@ -1,19 +1,25 @@
 
 import { COMFORTING_VERSES, FEAST_VERSES, DailyVerse } from '../data/dailyInsights';
+import { COMFORTING_VERSES_AR, FEAST_VERSES_AR } from '../data/dailyInsightsArabic';
 import { fetchSynaxariumData } from './synaxariumService';
+import { Language } from '../types';
 
 /**
  * Returns the stable daily insight for a given date.
  * Prioritizes Church feasts, otherwise cycles through comforting verses.
  */
-export const getDailyInsight = async (date: Date): Promise<DailyVerse> => {
+export const getDailyInsight = async (date: Date, lang: Language = Language.ENGLISH): Promise<DailyVerse> => {
+  const isAr = lang === Language.ARABIC;
+  const feastSource = isAr ? FEAST_VERSES_AR : FEAST_VERSES;
+  const comfortingSource = isAr ? COMFORTING_VERSES_AR : COMFORTING_VERSES;
+
   // 1. Check for feasts
   const synaxData = await fetchSynaxariumData(date);
   if (synaxData.events && synaxData.events.length > 0) {
     // Try to match the event name to our FEAST_VERSES map
     for (const event of synaxData.events) {
-      if (FEAST_VERSES[event]) {
-        return FEAST_VERSES[event];
+      if (feastSource[event]) {
+        return feastSource[event];
       }
     }
   }
@@ -24,6 +30,6 @@ export const getDailyInsight = async (date: Date): Promise<DailyVerse> => {
   const oneDay = 1000 * 60 * 60 * 24;
   const dayOfYear = Math.floor(diff / oneDay);
 
-  const index = dayOfYear % COMFORTING_VERSES.length;
-  return COMFORTING_VERSES[index];
+  const index = dayOfYear % comfortingSource.length;
+  return comfortingSource[index];
 };

@@ -74,68 +74,126 @@ export const BIBLE_BOOKS: BibleBookExtended[] = [
   { id: 'REV', nameEn: 'Revelation', nameAr: 'رؤيا يوحنا', chapters: 22, bollsId: 66 },
 ];
 
-export const THEMES = {
+export interface ThemeConfig {
+  name: string;
+  subtitle: string;
+  bg: string;
+  text: string;
+  primary: string;
+  secondary: string;
+  border: string;
+  accent: string;
+  muted: string;
+  cardBg: string;
+  pillActive: string;
+  isDark: boolean;
+  glow: string;
+}
+
+export const THEMES: Record<Theme, ThemeConfig> = {
   [Theme.LIGHT_BLUE]: {
-    bg: 'bg-slate-50',
-    text: 'text-slate-900',
+    name: 'Studio Silver & Sapphire',
+    subtitle: 'Crisp Apple Ceramic with Ocean Sapphire',
+    bg: 'bg-[#fbfbfd]',
+    text: 'text-neutral-900',
     primary: 'blue-600',
-    secondary: 'bg-white',
-    border: 'border-slate-200',
-    accent: 'bg-blue-50',
-    muted: 'text-slate-500'
+    secondary: 'bg-white/80 backdrop-blur-xl',
+    border: 'border-neutral-200/80',
+    accent: 'bg-blue-500/10 text-blue-700',
+    muted: 'text-neutral-500',
+    cardBg: 'bg-white shadow-[0_4px_24px_rgba(0,0,0,0.04)]',
+    pillActive: 'bg-blue-600 text-white shadow-md shadow-blue-500/20',
+    isDark: false,
+    glow: 'rgba(37, 99, 235, 0.15)'
   },
   [Theme.DARK_BLUE]: {
-    bg: 'bg-slate-900',
+    name: 'Midnight Titanium',
+    subtitle: 'Deep Obsidian Space with Cool Sapphire Aura',
+    bg: 'bg-[#060913]',
     text: 'text-slate-100',
-    primary: 'blue-400',
-    secondary: 'bg-slate-800',
-    border: 'border-slate-700',
-    accent: 'bg-blue-900/30',
-    muted: 'text-slate-400'
+    primary: 'sky-400',
+    secondary: 'bg-[#0f172a]/75 backdrop-blur-2xl',
+    border: 'border-slate-800/80',
+    accent: 'bg-sky-500/15 text-sky-300',
+    muted: 'text-slate-400',
+    cardBg: 'bg-[#0d1527]/90 shadow-[0_4px_30px_rgba(0,0,0,0.4)]',
+    pillActive: 'bg-sky-500 text-slate-950 font-bold shadow-lg shadow-sky-500/20',
+    isDark: true,
+    glow: 'rgba(56, 189, 248, 0.18)'
   },
   [Theme.BLACK_GOLD]: {
-    bg: 'bg-neutral-950',
+    name: 'Space Black & Gold',
+    subtitle: 'Apple Watch Ultra Finish with Radiant Coptic Gold',
+    bg: 'bg-[#050506]',
     text: 'text-amber-50',
-    primary: 'amber-500',
-    secondary: 'bg-neutral-900',
-    border: 'border-amber-900/30',
-    accent: 'bg-amber-900/20',
-    muted: 'text-amber-200/50'
+    primary: 'amber-400',
+    secondary: 'bg-[#111115]/85 backdrop-blur-2xl',
+    border: 'border-amber-500/20',
+    accent: 'bg-amber-400/15 text-amber-300',
+    muted: 'text-amber-200/60',
+    cardBg: 'bg-[#0f0f13]/90 shadow-[0_4px_30px_rgba(0,0,0,0.5)]',
+    pillActive: 'bg-gradient-to-r from-amber-400 to-amber-500 text-neutral-950 font-bold shadow-lg shadow-amber-500/25',
+    isDark: true,
+    glow: 'rgba(251, 191, 36, 0.22)'
   },
   [Theme.PARCHMENT]: {
-    bg: 'bg-[#f4ead5]',
-    text: 'text-[#2b2518]',
-    primary: 'orange-900',
-    secondary: 'bg-[#fcf5e5]',
-    border: 'border-[#d4c5a0]',
-    accent: 'bg-[#e7d8b5]',
-    muted: 'text-[#6d5e41]'
+    name: 'Starlight Parchment',
+    subtitle: 'Fine Editorial Warm Vellum with Bronze Accents',
+    bg: 'bg-[#f7f3e8]',
+    text: 'text-[#2b2417]',
+    primary: 'amber-800',
+    secondary: 'bg-[#fffcf4]/85 backdrop-blur-xl',
+    border: 'border-[#e3d8be]',
+    accent: 'bg-[#ebe1c8] text-[#3e3321]',
+    muted: 'text-[#75664b]',
+    cardBg: 'bg-[#fefaf0] shadow-[0_4px_24px_rgba(43,36,23,0.05)]',
+    pillActive: 'bg-[#43351f] text-[#faf6ee] shadow-md shadow-amber-950/20',
+    isDark: false,
+    glow: 'rgba(180, 130, 60, 0.15)'
   },
   [Theme.MONASTERY]: {
-    bg: 'bg-stone-200',
-    text: 'text-stone-800',
-    primary: 'stone-600',
-    secondary: 'bg-stone-100',
-    border: 'border-stone-300',
-    accent: 'bg-stone-300/50',
-    muted: 'text-stone-500'
+    name: 'Natural Titanium',
+    subtitle: 'Sleek Sandblasted Metal with Muted Granite',
+    bg: 'bg-[#ece9e2]',
+    text: 'text-stone-900',
+    primary: 'stone-700',
+    secondary: 'bg-[#f8f7f4]/85 backdrop-blur-xl',
+    border: 'border-stone-300/80',
+    accent: 'bg-stone-300/60 text-stone-900',
+    muted: 'text-stone-500',
+    cardBg: 'bg-[#faf9f6] shadow-[0_4px_20px_rgba(0,0,0,0.04)]',
+    pillActive: 'bg-stone-800 text-stone-100 shadow-md shadow-stone-900/20',
+    isDark: false,
+    glow: 'rgba(120, 113, 108, 0.15)'
   },
   [Theme.CRIMSON]: {
-    bg: 'bg-red-950',
-    text: 'text-red-50',
+    name: 'Imperial Velvet Crimson',
+    subtitle: 'Royal Sanctuary Burgundy with Polished Brass',
+    bg: 'bg-[#120306]',
+    text: 'text-rose-50',
     primary: 'amber-400',
-    secondary: 'bg-[#2d0a0a]',
-    border: 'border-red-900/40',
-    accent: 'bg-red-900/20',
-    muted: 'text-red-300/60'
+    secondary: 'bg-[#22070c]/85 backdrop-blur-2xl',
+    border: 'border-rose-900/40',
+    accent: 'bg-rose-500/15 text-rose-300',
+    muted: 'text-rose-300/65',
+    cardBg: 'bg-[#1d060a]/90 shadow-[0_4px_30px_rgba(0,0,0,0.6)]',
+    pillActive: 'bg-gradient-to-r from-amber-400 to-amber-500 text-neutral-950 font-bold shadow-lg shadow-amber-500/25',
+    isDark: true,
+    glow: 'rgba(244, 63, 94, 0.2)'
   },
   [Theme.MIDNIGHT]: {
-    bg: 'bg-black',
-    text: 'text-slate-300',
-    primary: 'indigo-500',
-    secondary: 'bg-zinc-950',
-    border: 'border-zinc-800',
-    accent: 'bg-indigo-950/30',
-    muted: 'text-zinc-500'
+    name: 'Pure Obsidian OLED',
+    subtitle: 'Pitch Matte Black with Frost Titanium Sheen',
+    bg: 'bg-[#000000]',
+    text: 'text-zinc-100',
+    primary: 'zinc-100',
+    secondary: 'bg-[#0e0e11]/85 backdrop-blur-2xl',
+    border: 'border-zinc-800/90',
+    accent: 'bg-zinc-800/60 text-zinc-100',
+    muted: 'text-zinc-400',
+    cardBg: 'bg-[#0b0b0e]/95 shadow-[0_4px_30px_rgba(0,0,0,0.7)]',
+    pillActive: 'bg-zinc-100 text-neutral-950 font-bold shadow-lg shadow-white/15',
+    isDark: true,
+    glow: 'rgba(255, 255, 255, 0.15)'
   }
 };

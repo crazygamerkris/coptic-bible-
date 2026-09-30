@@ -1,0 +1,22 @@
+{
+  "short_name": "Coptic Bible",
+  "name": "Coptic Bible Companion",
+  "description": "Coptic Orthodox Holy Bible, Agpeya Canonical Hours, Synaxarium, and Daily Katameros Readings",
+  "icons": [
+    {
+      "src": "icon.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "icon.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#050506",
+  "theme_color": "#050506",
+  "display": "standalone",
+  "orientation": "portrait"
+}

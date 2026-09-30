@@ -25,6 +25,9 @@ interface BibleContextType {
   user: User | null;
   loading: boolean;
   syncing: boolean;
+  isSidebarOpen: boolean;
+  setIsSidebarOpen: (open: boolean) => void;
+  toggleSidebar: () => void;
 }
 
 const BibleContext = createContext<BibleContextType | undefined>(undefined);
@@ -34,6 +37,30 @@ export const BibleProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const hasInitialLoaded = useRef(false);
+  
+  const [isSidebarOpen, setIsSidebarOpenState] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('coptic_sidebar_open');
+      if (saved !== null) {
+        return saved === 'true';
+      }
+      return window.innerWidth >= 1024;
+    }
+    return true;
+  });
+
+  const setIsSidebarOpen = (open: boolean) => {
+    setIsSidebarOpenState(open);
+    localStorage.setItem('coptic_sidebar_open', String(open));
+  };
+
+  const toggleSidebar = () => {
+    setIsSidebarOpenState(prev => {
+      const next = !prev;
+      localStorage.setItem('coptic_sidebar_open', String(next));
+      return next;
+    });
+  };
   
   const [language, setLanguage] = useState<Language>(
     (localStorage.getItem('bible-lang') as Language) || Language.ENGLISH
@@ -181,7 +208,8 @@ export const BibleProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       bookmarks, toggleBookmark,
       highlights, toggleHighlight,
       completedChapters, toggleChapterComplete,
-      t, user, loading, syncing
+      t, user, loading, syncing,
+      isSidebarOpen, setIsSidebarOpen, toggleSidebar
     }}>
       {children}
     </BibleContext.Provider>

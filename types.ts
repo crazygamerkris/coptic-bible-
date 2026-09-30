@@ -54,8 +54,58 @@ export interface SynaxariumStory {
   htmlContent: string;
 }
 
+export interface SynaxariumEntry {
+  id?: string;
+  name: string;
+  url?: string;
+  text?: string;
+  copticDate?: string;
+}
+
+export interface CelebrationItem {
+  id?: number | string;
+  name: string;
+  periodType?: string;
+  type?: string;
+  isMoveable?: boolean;
+}
+
+export interface KatamerosSectionItem {
+  sectionKey: string;
+  sectionTitle: string;
+  bookName: string;
+  bookId?: string;
+  chapterNum?: number;
+  reference: string;
+  text: string;
+  verses: Array<{ num: number; text: string }>;
+}
+
 export interface CopticDayData {
   copticDate: string;
   events: string[];
   synaxarium: SynaxariumStory[];
+}
+
+export interface ExtendedCopticDayData extends CopticDayData {
+  majorFeasts: string[];
+  commemorations: string[];
+  copticDay?: number;
+  copticMonth?: number;
+  copticMonthString?: string;
+  fastingInfo?: {
+    isFasting: boolean;
+    fastType: string;
+    description: string;
+  } | null;
+  seasonInfo?: {
+    date: string;
+    season: string;
+    description: string;
+    isFasting: boolean;
+  } | null;
+  celebrations?: CelebrationItem[];
+  synaxariumEntries?: SynaxariumEntry[];
+  katamerosSections?: KatamerosSectionItem[];
+  katameros?: any;
 }
